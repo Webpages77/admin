@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommunityEats Admin</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            500: '#f97316', // Vibrant Orange
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-md text-lg"><i class="fa-solid fa-utensils"></i></div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">CommunityEats Admin</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Gestión de negocios y menús</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="restaurant.html" target="_blank" class="hidden sm:inline-block px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold">Cocina</a>
+                <a href="driver.html" target="_blank" class="hidden sm:inline-block px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold">Repartidores</a>
+                <a href="index.html" target="_blank" class="px-3 py-2 rounded-xl bg-orange-50 dark:bg-slate-700 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-slate-600 text-xs font-semibold"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Ver sitio de clientes</a>
+                <button onclick="toggleDarkMode()" aria-label="Cambiar tema" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition"><i id="theme-icon" class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </header>
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <section id="deliveries" class="max-w-5xl mx-auto mb-6 bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
+            <h2 class="text-xl font-bold flex items-center gap-2"><i class="fa-solid fa-motorcycle text-orange-500"></i> Entregas</h2>
+            <div id="del-stats" class="grid grid-cols-3 gap-3"></div>
+            <div><h3 class="font-bold text-sm text-slate-500 mb-2">Entregas por repartidor</h3><div id="del-drivers" class="overflow-x-auto"></div></div>
+            <div><h3 class="font-bold text-sm text-slate-500 mb-2">En camino ahora</h3><div id="del-transit" class="space-y-2"></div></div>
+            <div><h3 class="font-bold text-sm text-slate-500 mb-2">Últimas entregas</h3><div id="del-recent" class="space-y-2"></div></div>
+        </section>
+        <section id="view-admin" class="space-y-6 max-w-5xl mx-auto">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-700 pb-6">
+                    <div>
+                        <h2 class="text-xl font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-screwdriver-wrench text-orange-500"></i> Panel de Administración de Negocios
+                        </h2>
+                        <p class="text-sm text-slate-500">Agrega nuevos restaurantes, gestiona sus menús completos, edita platillos o elimina negocios.</p>
+                    </div>
+                    <button onclick="openAddRestaurantModal()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl text-sm shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Agregar Nuevo Restaurante
+                    </button>
+                </div>
+
+                <!-- Admin Restaurant Management List -->
+                <div class="space-y-4">
+                    <h3 class="font-bold text-sm text-slate-500 uppercase tracking-wider">Negocios Registrados</h3>
+                    <div id="admin-restaurant-list" class="space-y-4">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div class="text-center pt-4"><button onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-rose-600 underline">Restablecer datos de ejemplo</button></div>
+    </main>
+    <!-- MODAL: ADD / EDIT RESTAURANT -->
+    <div id="restaurant-modal" class="fixed inset-0 z-50 overflow-y-auto hidden flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeAddRestaurantModal()"></div>
+        <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-6 z-10">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-4">
+                <h3 id="modal-res-title" class="font-bold text-lg">Agregar Nuevo Restaurante</h3>
+                <button onclick="closeAddRestaurantModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleSaveRestaurant(event)" class="space-y-4 text-sm">
+                <input type="hidden" id="edit-res-id">
+                <div>
+                    <label class="block font-semibold mb-1 text-xs">Nombre del Negocio</label>
+                    <input type="text" id="new-res-name" required placeholder="ej. Asados del Río" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold mb-1 text-xs">Categoría</label>
+                        <select id="new-res-cuisine" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"></select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-xs">Tiempo Estimado</label>
+                        <input type="text" id="new-res-time" required placeholder="ej. 25-35 mins" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-xs">URL de la Imagen de Portada</label>
+                    <input type="url" id="new-res-img" required placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-xs">Número de WhatsApp (ej. 5016210064)</label>
+                    <input type="text" id="new-res-whatsapp" required placeholder="5016210064" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-xs">Descripción Corta</label>
+                    <textarea id="new-res-desc" rows="2" required placeholder="Deliciosas especialidades preparadas con sazón casera..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeAddRestaurantModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-700 font-semibold rounded-xl text-xs">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl text-xs shadow-sm">Guardar Restaurante</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT DISH (MENU ITEM) -->
+    <div id="dish-modal" class="fixed inset-0 z-50 overflow-y-auto hidden flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeDishModal()"></div>
+        <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-6 z-10">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-4">
+                <h3 id="modal-dish-title" class="font-bold text-lg">Agregar Platillo al Menú</h3>
+                <button onclick="closeDishModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleSaveDish(event)" class="space-y-4 text-sm">
+                <input type="hidden" id="edit-dish-id">
+                <input type="hidden" id="edit-dish-resid">
+                <div>
+                    <label class="block font-semibold mb-1 text-xs">Nombre del Platillo</label>
+                    <input type="text" id="dish-name" required placeholder="ej. Sopa de Res Casera" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-semibold mb-1 text-xs">Categoría del Menú</label>
+                        <input type="text" id="dish-category" required placeholder="ej. Platos Fuertes, Bebidas" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-xs">Precio ($)</label>
+                        <input type="number" min="0" step="0.01" id="dish-price" required placeholder="8.50" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-xs">URL de la Imagen del Platillo</label>
+                    <input type="url" id="dish-img" required placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-xs">Descripción del Platillo</label>
+                    <textarea id="dish-desc" rows="2" required placeholder="Ingredientes y preparación..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeDishModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-700 font-semibold rounded-xl text-xs">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl text-xs shadow-sm">Guardar Platillo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-32 opacity-0 transition-all duration-300 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-msg">¡Operación realizada con éxito!</span>
+    </div>
+
+    <script src="store.js"></script>
+    <script>
+        let restaurants = Store.load();
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('new-res-cuisine').innerHTML = Store.CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            renderAdminList();
+        });
+        // Stay in sync if the panel is open in more than one tab
+        Store.onChange(list => { restaurants = list; renderAdminList(); });
+        const sameDay = (x, y) => new Date(x).toDateString() === new Date(y).toDateString();
+        const stat = (n, label) => `<div class="rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-4 text-center"><p class="text-2xl font-extrabold">${n}</p><p class="text-xs text-slate-500">${label}</p></div>`;
+        function renderDeliveries() {
+            const orders = Store.loadOrders();
+            const delivered = orders.filter(o => o.status === 'delivered');
+            const transit = orders.filter(o => o.status === 'picked_up');
+            const when = o => o.deliveredAt || o.createdAt;
+            const drivers = {};
+            delivered.forEach(o => {
+                const d = o.driver || { name: 'Sin repartidor', phone: '' };
+                const k = String(d.phone || '').replace(/\D/g, '') || d.id || '?';   // same phone = same person
+                const row = drivers[k] = drivers[k] || { name: d.name, phone: d.phone, total: 0, today: 0, fees: 0 };
+                row.total++; row.fees += o.deliveryFee || 0;
+                if (sameDay(when(o), Date.now())) row.today++;
+            });
+            const rows = Object.values(drivers).sort((p, q) => q.total - p.total);
+            document.getElementById('del-stats').innerHTML = stat(delivered.length, 'Entregadas en total') + stat(delivered.filter(o => sameDay(when(o), Date.now())).length, 'Entregadas hoy') + stat(transit.length, 'En camino ahora');
+            document.getElementById('del-drivers').innerHTML = rows.length
+                ? `<table class="w-full text-sm"><thead class="text-xs text-slate-500 text-left"><tr><th class="py-2">Repartidor</th><th>Teléfono</th><th>Hoy</th><th>Total</th><th>Envíos ganados</th></tr></thead><tbody>${rows.map(r => `<tr class="border-t border-slate-100 dark:border-slate-700"><td class="py-2 font-semibold">${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${r.today}</td><td>${r.total}</td><td>${Store.money(r.fees)}</td></tr>`).join('')}</tbody></table>`
+                : '<p class="text-sm text-slate-400">Aún no hay entregas completadas.</p>';
+            document.getElementById('del-transit').innerHTML = transit.length ? transit.map(o => {
+                const l = Store.getLoc(o.id);
+                return `<div class="flex flex-wrap items-center justify-between gap-2 text-sm bg-slate-50 dark:bg-slate-900 rounded-xl p-3"><span><strong>${esc(o.id)}</strong> de ${esc(o.restaurantName)}, lo lleva ${esc(o.driver ? o.driver.name : '?')}</span>${l ? `<a class="text-orange-600 underline text-xs font-semibold" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${+l.lat},${+l.lng}">Ver ubicación (${Store.ago(l.ts)})</a>` : '<span class="text-xs text-slate-400">Esperando GPS</span>'}</div>`;
+            }).join('') : '<p class="text-sm text-slate-400">Ninguna entrega en camino.</p>';
+            document.getElementById('del-recent').innerHTML = delivered.slice().sort((p, q) => when(q) - when(p)).slice(0, 10).map(o => `<div class="flex justify-between gap-2 text-sm"><span><strong>${esc(o.id)}</strong> ${esc(o.restaurantName)}, entregó ${esc(o.driver ? o.driver.name : '?')}</span><span class="text-slate-500 shrink-0">${Store.ago(when(o))}</span></div>`).join('') || '<p class="text-sm text-slate-400">Sin entregas todavía.</p>';
+        }
+        window.addEventListener('DOMContentLoaded', renderDeliveries);
+        Store.onOrdersChange(renderDeliveries);
+        Store.onLocChange(renderDeliveries);
+        setInterval(renderDeliveries, 30000);
+
+        function resetDemoData() {
+            if (confirm('¿Restablecer todos los datos a los restaurantes de ejemplo? Se perderán tus cambios.')) {
+                Store.reset();
+                restaurants = Store.load();
+                renderAdminList();
+                showToast('Datos restablecidos');
+            }
+        }
+
+        // Toggle Dark Mode
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+
+        // Vendor Admin Tab: Render Admin List with Menu Management
+        function renderAdminList() {
+            const listContainer = document.getElementById('admin-restaurant-list');
+            listContainer.innerHTML = restaurants.map(r => `
+                <div class="bg-slate-50 dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 space-y-4">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${esc(r.image)}" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=Negocio'" class="w-14 h-14 rounded-2xl object-cover shadow-sm">
+                            <div>
+                                <h4 class="font-bold text-base">${esc(r.name)}</h4>
+                                <p class="text-xs text-slate-500">${esc(r.cuisine)} &bull; ${esc(r.deliveryTime)} &bull; WhatsApp: ${esc(r.whatsapp)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full ${r.isOpen ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'}">
+                                ${r.isOpen ? 'Abierto' : 'Cerrado'}
+                            </span>
+                            <button onclick="toggleRestaurantStatus(${r.id})" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-xs font-bold rounded-xl transition">
+                                Cambiar Estado
+                            </button>
+                            <button onclick="openEditRestaurantModal(${r.id})" class="px-3 py-1.5 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 hover:bg-amber-200 text-xs font-bold rounded-xl transition">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </button>
+                            <button onclick="deleteRestaurant(${r.id})" class="px-3 py-1.5 bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 hover:bg-rose-200 text-xs font-bold rounded-xl transition">
+                                <i class="fa-solid fa-trash"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Menu Management inside Admin Panel -->
+                    <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Menú Actual (${r.menu.length} platillos)</h5>
+                            <button onclick="openAddDishModal(${r.id})" class="text-xs bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-300 px-3 py-1.5 rounded-xl font-bold hover:bg-orange-200 transition">
+                                <i class="fa-solid fa-plus mr-1"></i> Añadir Platillo
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${r.menu.map(dish => `
+                                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3 shadow-xs">
+                                    <div class="flex items-center gap-3">
+                                        <img src="${esc(dish.image)}" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=Plato'" class="w-12 h-12 rounded-xl object-cover">
+                                        <div>
+                                            <h6 class="font-bold text-xs">${esc(dish.name)}</h6>
+                                            <p class="text-[11px] text-orange-600 font-bold">$${dish.price.toFixed(2)} &bull; <span class="text-slate-400 font-normal">${esc(dish.category)}</span></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="openEditDishModal(${r.id}, ${dish.id})" class="p-1.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 rounded-lg text-xs" title="Editar platillo">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </button>
+                                        <button onclick="deleteDish(${r.id}, ${dish.id})" class="p-1.5 bg-rose-50 dark:bg-rose-900/30 text-rose-600 hover:bg-rose-100 rounded-lg text-xs" title="Eliminar platillo">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Toggle Restaurant Open/Closed Status
+        function toggleRestaurantStatus(id) {
+            const res = restaurants.find(r => r.id === id);
+            if (res) {
+                res.isOpen = !res.isOpen;
+                renderAdminList();
+                Store.save(restaurants);
+                showToast(`Estado actualizado para ${res.name}`);
+            }
+        }
+
+        // Delete Restaurant
+        function deleteRestaurant(id) {
+            if (confirm("¿Estás seguro de eliminar este restaurante y todo su menú?")) {
+                restaurants = restaurants.filter(r => r.id !== id);
+                renderAdminList();
+                Store.save(restaurants);
+                showToast("Restaurante eliminado");
+            }
+        }
+
+        // Modal Open/Close for Adding/Editing Restaurant
+        function openAddRestaurantModal() {
+            document.getElementById('edit-res-id').value = '';
+            document.getElementById('modal-res-title').innerText = 'Agregar Nuevo Restaurante';
+            document.getElementById('new-res-name').value = '';
+            document.getElementById('new-res-cuisine').value = Store.CATEGORIES[0];
+            document.getElementById('new-res-time').value = '25-35 mins';
+            document.getElementById('new-res-img').value = '';
+            document.getElementById('new-res-whatsapp').value = '';
+            document.getElementById('new-res-desc').value = '';
+            document.getElementById('restaurant-modal').classList.remove('hidden');
+        }
+
+        function openEditRestaurantModal(id) {
+            const res = restaurants.find(r => r.id === id);
+            if (!res) return;
+            document.getElementById('edit-res-id').value = res.id;
+            document.getElementById('modal-res-title').innerText = 'Editar Restaurante';
+            document.getElementById('new-res-name').value = res.name;
+            document.getElementById('new-res-cuisine').value = res.cuisine;
+            document.getElementById('new-res-time').value = res.deliveryTime;
+            document.getElementById('new-res-img').value = res.image;
+            document.getElementById('new-res-whatsapp').value = res.whatsapp;
+            document.getElementById('new-res-desc').value = res.desc;
+            document.getElementById('restaurant-modal').classList.remove('hidden');
+        }
+
+        function closeAddRestaurantModal() {
+            document.getElementById('restaurant-modal').classList.add('hidden');
+        }
+
+        // Save or Update Restaurant
+        function handleSaveRestaurant(event) {
+            event.preventDefault();
+            const editId = document.getElementById('edit-res-id').value;
+            const name = document.getElementById('new-res-name').value;
+            const cuisine = document.getElementById('new-res-cuisine').value;
+            const time = document.getElementById('new-res-time').value;
+            const img = document.getElementById('new-res-img').value;
+            const whatsapp = document.getElementById('new-res-whatsapp').value.replace(/\D/g, '');
+            const desc = document.getElementById('new-res-desc').value;
+
+            if (editId) {
+                const res = restaurants.find(r => r.id == editId);
+                if (res) {
+                    res.name = name;
+                    res.cuisine = cuisine;
+                    res.deliveryTime = time;
+                    res.image = img;
+                    res.whatsapp = whatsapp;
+                    res.desc = desc;
+                    showToast("¡Restaurante actualizado con éxito!");
+                }
+            } else {
+                const newRestaurant = {
+                    id: Date.now(),
+                    name: name,
+                    cuisine: cuisine,
+                    rating: "Nuevo",
+                    reviewsCount: 0,
+                    deliveryTime: time,
+                    isOpen: true,
+                    image: img,
+                    desc: desc,
+                    whatsapp: whatsapp,
+                    menu: []
+                };
+                restaurants.unshift(newRestaurant);
+                showToast("¡Nuevo restaurante agregado con éxito!");
+            }
+
+            closeAddRestaurantModal();
+            Store.save(restaurants);
+            renderAdminList();
+            event.target.reset();
+        }
+
+        // Modal Open/Close for Adding/Editing Dish
+        function openAddDishModal(restaurantId) {
+            document.getElementById('edit-dish-resid').value = restaurantId;
+            document.getElementById('edit-dish-id').value = '';
+            document.getElementById('modal-dish-title').innerText = 'Agregar Platillo al Menú';
+            document.getElementById('dish-name').value = '';
+            document.getElementById('dish-category').value = 'Platos Fuertes';
+            document.getElementById('dish-price').value = '';
+            document.getElementById('dish-img').value = '';
+            document.getElementById('dish-desc').value = '';
+            document.getElementById('dish-modal').classList.remove('hidden');
+        }
+
+        function openEditDishModal(restaurantId, dishId) {
+            const res = restaurants.find(r => r.id === restaurantId);
+            if (!res) return;
+            const dish = res.menu.find(d => d.id === dishId);
+            if (!dish) return;
+
+            document.getElementById('edit-dish-resid').value = restaurantId;
+            document.getElementById('edit-dish-id').value = dish.id;
+            document.getElementById('modal-dish-title').innerText = 'Editar Platillo';
+            document.getElementById('dish-name').value = dish.name;
+            document.getElementById('dish-category').value = dish.category;
+            document.getElementById('dish-price').value = dish.price;
+            document.getElementById('dish-img').value = dish.image;
+            document.getElementById('dish-desc').value = dish.desc;
+            document.getElementById('dish-modal').classList.remove('hidden');
+        }
+
+        function closeDishModal() {
+            document.getElementById('dish-modal').classList.add('hidden');
+        }
+
+        // Save or Update Dish
+        function handleSaveDish(event) {
+            event.preventDefault();
+            const resId = document.getElementById('edit-dish-resid').value;
+            const dishId = document.getElementById('edit-dish-id').value;
+            const name = document.getElementById('dish-name').value;
+            const category = document.getElementById('dish-category').value;
+            const price = parseFloat(document.getElementById('dish-price').value);
+            const img = document.getElementById('dish-img').value;
+            const desc = document.getElementById('dish-desc').value;
+
+            const res = restaurants.find(r => r.id == resId);
+            if (!res) return;
+
+            if (dishId) {
+                const dish = res.menu.find(d => d.id == dishId);
+                if (dish) {
+                    dish.name = name;
+                    dish.category = category;
+                    dish.price = price;
+                    dish.image = img;
+                    dish.desc = desc;
+                    showToast("¡Platillo actualizado con éxito!");
+                }
+            } else {
+                const newDish = {
+                    id: Date.now(),
+                    category: category,
+                    name: name,
+                    price: price,
+                    desc: desc,
+                    image: img
+                };
+                res.menu.push(newDish);
+                showToast("¡Platillo agregado al menú con éxito!");
+            }
+
+            closeDishModal();
+            renderAdminList();
+            Store.save(restaurants);
+            event.target.reset();
+        }
+
+        // Delete Dish from Menu
+        function deleteDish(restaurantId, dishId) {
+            if (confirm("¿Estás seguro de eliminar este platillo del menú?")) {
+                const res = restaurants.find(r => r.id === restaurantId);
+                if (res) {
+                    res.menu = res.menu.filter(d => d.id !== dishId);
+                    renderAdminList();
+                    Store.save(restaurants);
+                    showToast("Platillo eliminado");
+                }
+            }
+        }
+
+        // Toast Notification Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-32', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
